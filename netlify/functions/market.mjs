@@ -1,4 +1,3 @@
-
 const ALLOWED_SYMBOLS = new Set([
   "XAU/USD",
   "EUR/USD",
@@ -11,22 +10,23 @@ const ALLOWED_SYMBOLS = new Set([
 
 const ALLOWED_INTERVALS = new Set(["1h", "4h", "1day"]);
 
-function jsonResponse(statusCode, body) {
-  return {
-    statusCode,
+function reply(status, data) {
+  return new Response(JSON.stringify(data), {
+    status,
     headers: {
       "Content-Type": "application/json",
       "Cache-Control": "no-store"
-    },
-    body: JSON.stringify(body)
-  };
+    }
+  });
 }
 
 function ema(values, period) {
   if (values.length < period) return null;
 
   const multiplier = 2 / (period + 1);
-  let result = values.slice(0, period).reduce((a, b) => a + b, 0) / period;
+  let result = values
+    .slice(0, period)
+    .reduce((a, b) => a + b, 0) / period;
 
   for (let i = period; i < values.length; i++) {
     result = (values[i] - result) * multiplier + result;
@@ -43,6 +43,7 @@ function rsi(values, period = 14) {
 
   for (let i = 1; i <= period; i++) {
     const change = values[i] - values[i - 1];
+
     if (change > 0) gains += change;
     else losses -= change;
   }
@@ -52,8 +53,12 @@ function rsi(values, period = 14) {
 
   for (let i = period + 1; i < values.length; i++) {
     const change = values[i] - values[i - 1];
-    avgGain = (avgGain * (period - 1) + Math.max(change, 0)) / period;
-    avgLoss = (avgLoss * (period - 1) + Math.max(-change, 0)) / period;
+
+    avgGain =
+      (avgGain * (period - 1) + Math.max(change, 0)) / period;
+
+    avgLoss =
+      (avgLoss * (period - 1) + Math.max(-change, 0)) / period;
   }
 
   if (avgLoss === 0) return 100;
@@ -63,21 +68,20 @@ function rsi(values, period = 14) {
 }
 
 function macdHistogram(values) {
-  if (values.length < 35) return null;
+  if (values.length < 60) return null;
 
-  const fast = [];
-  const slow = [];
+  const macdLine = [];
 
   for (let i = 0; i < values.length; i++) {
-    fast.push(ema(values.slice(0, i + 1), 12));
-    slow.push(ema(values.slice(0, i + 1), 26));
-  }
+    const slice = values.slice(0, i + 1);
 
-  const macdLine = fast
-    .map((value, i) =>
-      value !== null && slow[i] !== null ? value - slow[i] : null
-    )
-    .filter(value => value !== null);
+    const fast = ema(slice, 12);
+    const slow = ema(slice, 26);
+
+    if (fast !== null && slow !== null) {
+      macdLine.push(fast - slow);
+    }
+  }
 
   const signal = ema(macdLine, 9);
 
@@ -86,29 +90,40 @@ function macdHistogram(values) {
   return macdLine[macdLine.length - 1] - signal;
 }
 
-export default async (event) => {
+export default async (request) => {
   try {
-    const params = event.queryStringParameters || {};
-    const symbol = (params.symbol || "XAU/USD").toUpperCase();
-    const interval = params.interval || "1h";
+    const params = new URL(request.url).searchParams;
+
+    const symbol = (
+      params.get("symbol") || "XAU/USD"
+    ).toUpperCase();
+
+    const interval = params.get("interval") || "1h";
 
     if (!ALLOWED_SYMBOLS.has(symbol)) {
-      return jsonResponse(400, { error: "Unsupported market symbol." });
+      return reply(400, {
+        error: "Unsupported market symbol."
+      });
     }
 
     if (!ALLOWED_INTERVALS.has(interval)) {
-      return jsonResponse(400, { error: "Unsupported time interval." });
+      return reply(400, {
+        error: "Unsupported time interval."
+      });
     }
 
-    const apiKey = process.env.TWELVE_DATA_API_KEY;
+    const apiKey = Netlify.env.get("TWELVE_DATA_API_KEY");
 
     if (!apiKey) {
-      return jsonResponse(500, {
+      return reply(500, {
         error: "Missing TWELVE_DATA_API_KEY in Netlify environment variables."
       });
     }
 
-    const url = new URL("https://api.twelvedata.com/time_series");
+    const url = new URL(
+      "https://api.twelvedata.com/time_series"
+    );
+
     url.searchParams.set("symbol", symbol);
     url.searchParams.set("interval", interval);
     url.searchParams.set("outputsize", "100");
@@ -117,9 +132,15 @@ export default async (event) => {
     const response = await fetch(url);
     const data = await response.json();
 
-    if (!response.ok || data.status === "error" || !data.values) {
-      return jsonResponse(502, {
-        error: data.message || "Market data provider did not return price data."
+    if (
+      !response.ok ||
+      data.status === "error" ||
+      !data.values
+    ) {
+      return reply(502, {
+        error:
+          data.message ||
+          "Market data provider returned no price data."
       });
     }
 
@@ -130,15 +151,19 @@ export default async (event) => {
         high: Number(item.high),
         low: Number(item.low),
         close: Number(item.close),
-        volume: item.volume ? Number(item.volume) : null
+        volume: item.volume
+          ? Number(item.volume)
+          : null
       }))
       .reverse();
 
-    const closes = candles.map(candle => candle.close);
+    const closes = candles.map(
+      candle => candle.close
+    );
 
     if (closes.length < 50) {
-      return jsonResponse(502, {
-        error: "Not enough market history to calculate the indicators."
+      return reply(502, {
+        error: "Not enough price history for analysis."
       });
     }
 
@@ -146,33 +171,45 @@ export default async (event) => {
     const ema50 = ema(closes, 50);
     const rsi14 = rsi(closes, 14);
     const macd = macdHistogram(closes);
-    const lastClose = closes[closes.length - 1];
 
     let score = 50;
 
-    if (lastClose > ema20) score += 15;
-    else score -= 15;
+    if (closes[closes.length - 1] > ema20) {
+      score += 15;
+    } else {
+      score -= 15;
+    }
 
-    if (ema20 > ema50) score += 15;
-    else score -= 15;
+    if (ema20 > ema50) {
+      score += 15;
+    } else {
+      score -= 15;
+    }
 
-    if (rsi14 !== null && rsi14 > 50 && rsi14 < 70) score += 10;
-    else if (rsi14 !== null && rsi14 < 50 && rsi14 > 30) score -= 10;
+    if (rsi14 > 50 && rsi14 < 70) {
+      score += 10;
+    } else if (rsi14 < 50 && rsi14 > 30) {
+      score -= 10;
+    }
 
-    if (macd !== null && macd > 0) score += 10;
-    else if (macd !== null && macd < 0) score -= 10;
+    if (macd !== null && macd > 0) {
+      score += 10;
+    } else if (macd !== null && macd < 0) {
+      score -= 10;
+    }
 
     score = Math.max(0, Math.min(100, score));
 
     let signal = "WAIT";
+
     if (score >= 72) signal = "BUY";
     if (score <= 28) signal = "SELL";
 
-    return jsonResponse(200, {
+    return reply(200, {
       success: true,
       symbol,
       interval,
-      lastClose,
+      lastClose: closes[closes.length - 1],
       candles,
       analysis: {
         ema20,
@@ -181,16 +218,16 @@ export default async (event) => {
         macdHistogram: macd,
         score,
         signal,
-        note: "Technical indicator score, not a probability of winning."
+        note:
+          "Technical indicator score, not a probability of winning."
       },
       provider: "Twelve Data"
     });
 
   } catch (error) {
-    return jsonResponse(500, {
+    return reply(500, {
       error: "SmartTrade market function failed.",
       details: error.message
     });
   }
 };
-
