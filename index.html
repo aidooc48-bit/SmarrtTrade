@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartTrade — Intelligent Trading</title>
+<style>
+:root{--bg:#080e19;--panel:#101a2a;--panel2:#142238;--line:#22334b;--text:#eef4ff;--muted:#8fa1ba;--green:#23d6a0;--red:#ff6b78;--gold:#f4c56a;--blue:#70a7ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Arial}
+button{font:inherit;cursor:pointer}.app{display:grid;grid-template-columns:238px 1fr;min-height:100vh}
+.sidebar{background:#0b1422;border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:28px}
+.brand{display:flex;align-items:center;gap:11px;padding:0 10px}.logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#1ee0a5,#147b9c);display:grid;place-items:center;color:#06131b;font-weight:900;font-size:19px}.brand strong{font-size:18px;letter-spacing:.2px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.5px;margin-top:2px}
+.nav-label{color:#61738d;font-size:10px;font-weight:800;letter-spacing:1.5px;padding:0 12px;margin-bottom:8px}.nav{display:grid;gap:5px}.nav button{border:0;background:transparent;color:#9eafc7;padding:12px;border-radius:10px;text-align:left;display:flex;gap:12px;align-items:center}.nav button.active,.nav button:hover{background:#17263a;color:white}.nav button.active{box-shadow:inset 3px 0 var(--green)}.nav .ico{width:19px;text-align:center;font-size:16px}
+.side-bottom{margin-top:auto}.demo-box{background:#102c2a;border:1px solid #1d6255;border-radius:12px;padding:14px;color:#b9f6e5}.demo-box b{display:block;color:var(--green);font-size:11px;letter-spacing:1px;margin-bottom:5px}.demo-box p{font-size:11px;color:#9dc9bf;margin:0}
+main{padding:25px 30px 36px;max-width:1600px;width:100%;margin:auto}.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px;gap:16px}.crumb{color:var(--muted);font-size:12px}.topbar h1{font-size:24px;margin:5px 0 0;letter-spacing:-.5px}.top-actions{display:flex;align-items:center;gap:10px}.pill{border:1px solid var(--line);background:#111d2e;color:#b8c7da;border-radius:20px;padding:8px 12px;font-size:11px}.avatar{width:34px;height:34px;border-radius:50%;background:#263b57;display:grid;place-items:center;font-weight:700}
+.notice{border:1px solid #6d5527;background:#2b2417;color:#f1d99f;border-radius:10px;padding:10px 14px;font-size:12px;margin-bottom:20px;display:flex;gap:9px;align-items:center}
+.grid{display:grid;gap:16px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:17px}.card{background:linear-gradient(145deg,var(--panel),#0e1928);border:1px solid var(--line);border-radius:15px;padding:17px;min-width:0}.stat-head{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.stat-value{font-size:25px;font-weight:750;margin:12px 0 4px;letter-spacing:-.7px}.sub{font-size:11px;color:var(--muted)}.positive{color:var(--green)}.negative{color:var(--red)}.stat-icon{color:#7d91ad;font-size:17px}
+.main-grid{grid-template-columns:minmax(0,1.65fr) minmax(280px,.85fr);align-items:stretch}.card-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.card-title h2{font-size:14px;margin:0}.card-title span{color:var(--muted);font-size:11px}.chart-card{min-height:350px}.chart-meta{display:flex;align-items:flex-end;gap:12px;margin-bottom:10px}.chart-price{font-size:27px;font-weight:750}.change{font-size:11px;color:var(--green);padding-bottom:5px}.chart-controls{display:flex;gap:5px}.chart-controls button{border:1px solid var(--line);background:#0c1726;color:var(--muted);padding:5px 9px;border-radius:7px;font-size:10px}.chart-controls button.selected{background:#173a37;color:var(--green);border-color:#24685b}
+canvas{width:100%;height:205px;display:block}.chart-foot{display:flex;justify-content:space-between;color:#6f829d;font-size:10px;margin-top:4px}
+.signal-list{display:grid;gap:10px}.signal{background:#0d1827;border:1px solid var(--line);border-radius:11px;padding:12px}.signal-top{display:flex;justify-content:space-between;align-items:center}.symbol{font-weight:700}.badge{font-size:9px;font-weight:800;letter-spacing:.7px;padding:4px 7px;border-radius:5px}.buy{background:#12382f;color:var(--green)}.sell{background:#3a202b;color:var(--red)}.wait{background:#3a321d;color:var(--gold)}.signal p{color:var(--muted);font-size:11px;margin:7px 0}.signal-bottom{display:flex;justify-content:space-between;color:#9eb0c7;font-size:10px}
+.lower-grid{grid-template-columns:1.15fr .85fr;margin-top:16px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th{text-align:left;color:#7387a3;font-size:10px;font-weight:700;padding:10px 8px;border-bottom:1px solid var(--line)}td{padding:12px 8px;border-bottom:1px solid #1a2a3f;font-size:11px}td:first-child{font-weight:700}.muted{color:var(--muted)}.asset{display:flex;align-items:center;gap:9px}.coin{width:27px;height:27px;border-radius:9px;background:#1b2d44;display:grid;place-items:center;color:#9fc3ff;font-weight:800}
+.risk-row{display:flex;justify-content:space-between;margin:13px 0 6px;font-size:11px}.bar{height:7px;background:#1b2a3d;border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#18b987,#8ae3a9);border-radius:8px}.risk-note{background:#132d2b;color:#a5dfd0;padding:11px;border-radius:9px;font-size:10px;margin-top:16px}
+.page{display:none}.page.active{display:block}.page-placeholder{min-height:400px;display:grid;place-items:center;text-align:center;color:var(--muted)}.page-placeholder h2{color:var(--text)}
+.btn{border:0;border-radius:9px;padding:9px 13px;font-size:11px;font-weight:700}.btn-green{background:var(--green);color:#062018}.btn-ghost{background:#17263a;border:1px solid var(--line);color:#c4d2e5}.btn-red{background:#45232b;color:#ffb2bb}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.modal-back{position:fixed;inset:0;background:#020711c9;display:none;align-items:center;justify-content:center;padding:18px;z-index:10}.modal-back.show{display:flex}.modal{width:min(440px,100%);background:#101d2e;border:1px solid #31445e;border-radius:16px;padding:22px;box-shadow:0 25px 90px #0009}.modal h2{margin:0 0 6px;font-size:18px}.modal p{color:var(--muted);font-size:12px}.field{display:grid;gap:6px;margin:13px 0}.field label{font-size:11px;color:#9eb0c7}.field input,.field select{background:#091422;border:1px solid #2a3b53;border-radius:8px;color:white;padding:10px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.toast{position:fixed;right:22px;bottom:22px;background:#163b34;border:1px solid #287e69;color:#b7f5e3;padding:12px 16px;border-radius:10px;display:none;z-index:20;font-size:12px}.toast.show{display:block}
+.footer{text-align:center;color:#52647d;font-size:10px;padding:24px 0 5px}
+@media(max-width:1000px){.app{grid-template-columns:75px 1fr}.sidebar{padding:20px 10px}.brand{padding:0 9px}.brand div:last-child,.nav-label,.nav button span:last-child,.demo-box{display:none}.nav button{justify-content:center}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.app{display:block}.sidebar{position:sticky;top:0;z-index:5;flex-direction:row;align-items:center;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line)}.brand{margin-right:auto}.brand div:last-child{display:block}.nav{display:flex;gap:2px}.nav-label,.side-bottom{display:none}.nav button{padding:9px}.nav button span:last-child{display:none}main{padding:20px 14px}.topbar{align-items:flex-start}.topbar h1{font-size:20px}.top-actions .pill{display:none}.main-grid,.lower-grid{grid-template-columns:1fr}.stats{gap:9px}.stat-value{font-size:21px}.chart-card{min-height:320px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="logo">S</div><div><strong>SmartTrade</strong><small>INTELLIGENT TRADING</small></div></div>
+  <div><div class="nav-label">WORKSPACE</div><nav class="nav">
+    <button class="active" data-page="overview"><span class="ico">▦</span><span>Overview</span></button>
+    <button data-page="markets"><span class="ico">◈</span><span>Markets</span></button>
+    <button data-page="signals"><span class="ico">⌁</span><span>AI Signals</span></button>
+    <button data-page="portfolio"><span class="ico">▤</span><span>Portfolio</span></button>
+    <button data-page="history"><span class="ico">◷</span><span>Trade History</span></button>
+  </nav></div>
+  <div><div class="nav-label">MANAGEMENT</div><nav class="nav">
+    <button data-page="risk"><span class="ico">⛨</span><span>Risk Centre</span></button>
+    <button data-page="settings"><span class="ico">⚙</span><span>Settings</span></button>
+  </nav></div>
+  <div class="side-bottom"><div class="demo-box"><b>● SIMULATION MODE</b><p>Virtual funds only. No broker connection or real orders.</p></div></div>
+</aside>
+<main>
+<header class="topbar"><div><div class="crumb">Workspace / <span id="crumb">Overview</span></div><h1 id="pageTitle">Market overview</h1></div><div class="top-actions"><span class="pill">● DEMO ENVIRONMENT</span><span class="pill" id="clock">Market session · --:--</span><div class="avatar">ST</div></div></header>
+<div class="notice">ⓘ <span><b>Prototype notice:</b> Prices, signals and balances are illustrative unless explicitly marked LIVE from the configured data provider. SmartTrade is not connected to a broker and cannot place real trades.</span></div>
+
+<section class="page active" id="overview">
+<div class="grid stats">
+ <div class="card"><div class="stat-head"><span>Demo account equity</span><span class="stat-icon">◉</span></div><div class="stat-value" id="equity">$10,000.00</div><div class="sub positive">Virtual starting balance</div></div>
+ <div class="card"><div class="stat-head"><span>Today's simulated P/L</span><span class="stat-icon">↗</span></div><div class="stat-value positive" id="pnl">+$0.00</div><div class="sub">From demo trades only</div></div>
+ <div class="card"><div class="stat-head"><span>Win rate</span><span class="stat-icon">◎</span></div><div class="stat-value" id="winrate">—</div><div class="sub">Updates as demo trades close</div></div>
+ <div class="card"><div class="stat-head"><span>Open positions</span><span class="stat-icon">▣</span></div><div class="stat-value" id="openCount">0</div><div class="sub">Maximum 3 in this prototype</div></div>
+</div>
+
+<div class="card" style="margin-bottom:16px">
+ <div class="card-title"><h2>Live market data connection</h2><span id="liveStatus" class="badge wait">NOT CONNECTED</span></div>
+ <div class="actions" style="align-items:center">
+  <select id="liveSymbol" style="background:#091422;border:1px solid #2a3b53;border-radius:8px;color:white;padding:9px">
+   <option value="XAU/USD">Gold · XAU/USD</option><option value="EUR/USD">EUR/USD</option><option value="GBP/USD">GBP/USD</option><option value="BTC/USD">Bitcoin · BTC/USD</option><option value="AAPL">Apple · AAPL</option><option value="NVDA">NVIDIA · NVDA</option><option value="MSFT">Microsoft · MSFT</option>
+  </select>
+  <select id="liveInterval" style="background:#091422;border:1px solid #2a3b53;border-radius:8px;color:white;padding:9px">
+   <option value="1h">1 hour</option><option value="4h">4 hours</option><option value="1day">1 day</option>
+  </select>
+  <button class="btn btn-green" id="loadLive">Fetch live data</button>
+ </div>
+ <p id="liveMessage" class="sub" style="margin:10px 0 0">Connect a Twelve Data API key in Netlify environment variables to retrieve market candles. Until then, all displayed figures remain illustrative.</p>
+ <div id="liveAnalysis" style="display:none;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"></div>
+</div>
+<div class="grid main-grid">
+ <div class="card chart-card"><div class="card-title"><h2>Market watch · XAU/USD</h2><span>Illustrative feed</span></div>
+  <div class="chart-meta"><div class="chart-price" id="goldPrice">$2,653.40</div><div class="change">▲ 0.42% today</div></div>
+  <div class="chart-controls"><button class="selected" data-range="1H">1H</button><button data-range="4H">4H</button><button data-range="1D">1D</button><button data-range="1W">1W</button></div>
+  <canvas id="chart" width="900" height="300"></canvas><div class="chart-foot"><span>09:00</span><span>11:00</span><span>13:00</span><span>15:00</span><span>17:00</span></div>
+ </div>
+ <div class="card"><div class="card-title"><h2>AI opportunity scanner</h2><span>Demo signals</span></div><div class="signal-list" id="signalsPreview">
+  <div class="signal"><div class="signal-top"><span class="symbol">XAU/USD</span><span class="badge buy">BUY WATCH</span></div><p>Trend alignment and momentum are supportive in this illustrative setup.</p><div class="signal-bottom"><span>Score <b class="positive">86/100</b></span><span>4H trend ↑</span></div></div>
+  <div class="signal"><div class="signal-top"><span class="symbol">EUR/USD</span><span class="badge wait">WAIT</span></div><p>Price is near a decision zone; wait for confirmation.</p><div class="signal-bottom"><span>Score <b>68/100</b></span><span>Mixed</span></div></div>
+  <div class="signal"><div class="signal-top"><span class="symbol">GBP/USD</span><span class="badge sell">SELL WATCH</span></div><p>Short-term momentum is weak; no execution recommendation.</p><div class="signal-bottom"><span>Score <b class="negative">74/100</b></span><span>1H trend ↓</span></div></div>
+ </div><button class="btn btn-ghost" style="width:100%;margin-top:13px" onclick="showPage('signals')">View all signals →</button></div>
+</div>
+<div class="grid lower-grid">
+ <div class="card"><div class="card-title"><h2>Market watchlist</h2><span>Sample instruments</span></div><div class="table-wrap"><table><thead><tr><th>INSTRUMENT</th><th>DEMO PRICE</th><th>CHANGE</th><th>BIAS</th></tr></thead><tbody>
+ <tr><td><div class="asset"><span class="coin">Au</span>XAU/USD</div></td><td>2,653.40</td><td class="positive">+0.42%</td><td class="positive">Bullish</td></tr>
+ <tr><td><div class="asset"><span class="coin">€</span>EUR/USD</div></td><td>1.0842</td><td class="negative">−0.12%</td><td>Neutral</td></tr>
+ <tr><td><div class="asset"><span class="coin">£</span>GBP/USD</div></td><td>1.2718</td><td class="negative">−0.31%</td><td class="negative">Bearish</td></tr>
+ <tr><td><div class="asset"><span class="coin">₿</span>BTC/USD</div></td><td>67,420</td><td class="positive">+1.18%</td><td class="positive">Bullish</td></tr>
+ <tr><td><div class="asset"><span class="coin">MTN</span>MTN Ghana</div></td><td>2.85 GHS</td><td class="positive">+0.70%</td><td>Neutral</td></tr>
+ </tbody></table></div></div>
+ <div class="card"><div class="card-title"><h2>Risk monitor</h2><span>Demo limits</span></div>
+  <div class="risk-row"><span>Daily loss limit</span><b>2.0%</b></div><div class="bar"><i style="width:0%"></i></div>
+  <div class="risk-row"><span>Risk per trade</span><b>0.5%</b></div><div class="bar"><i style="width:25%"></i></div>
+  <div class="risk-row"><span>Maximum open positions</span><b>3</b></div><div class="bar"><i style="width:0%"></i></div>
+  <div class="risk-note">✓ Risk controls are displayed for demonstration. No live account or broker funds are connected.</div>
+ </div>
+</div>
+</section>
+
+<section class="page" id="markets"><div class="card"><div class="card-title"><h2>Markets</h2><span>Illustrative quotes · not live</span></div><div class="table-wrap"><table><thead><tr><th>ASSET</th><th>PRICE</th><th>24H CHANGE</th><th>MARKET</th><th>ACTION</th></tr></thead><tbody id="marketRows"></tbody></table></div></div></section>
+<section class="page" id="signals"><div class="card"><div class="card-title"><h2>AI signal desk</h2><span>Model scores are illustrative, not calibrated probabilities</span></div><div class="signal-list" id="allSignals"></div></div></section>
+<section class="page" id="portfolio"><div class="grid stats"><div class="card"><div class="stat-head">Virtual cash</div><div class="stat-value" id="cash">$10,000.00</div><div class="sub">Demo funds</div></div><div class="card"><div class="stat-head">Open positions</div><div class="stat-value" id="portOpen">0</div><div class="sub">Simulated only</div></div></div><div class="card"><div class="card-title"><h2>Open positions</h2><button class="btn btn-green" onclick="openTrade()">＋ New demo trade</button></div><div class="table-wrap"><table><thead><tr><th>ASSET</th><th>DIRECTION</th><th>ENTRY</th><th>SIZE</th><th>STOP LOSS</th><th>TAKE PROFIT</th><th>ACTION</th></tr></thead><tbody id="positionRows"><tr><td colspan="7" class="muted">No open demo positions yet.</td></tr></tbody></table></div></div></section>
+<section class="page" id="history"><div class="card"><div class="card-title"><h2>Trade history</h2><span>Closed demo trades</span></div><div class="table-wrap"><table><thead><tr><th>ASSET</th><th>DIRECTION</th><th>ENTRY</th><th>EXIT</th><th>RESULT</th><th>STATUS</th></tr></thead><tbody id="historyRows"><tr><td colspan="6" class="muted">No completed demo trades.</td></tr></tbody></table></div></div></section>
+<section class="page" id="risk"><div class="card"><div class="card-title"><h2>Risk centre</h2><span>Illustrative configuration</span></div><div class="grid stats"><div class="card"><div class="stat-head">Risk per trade</div><div class="stat-value">0.5%</div><div class="sub">Proposed starting setting</div></div><div class="card"><div class="stat-head">Daily stop</div><div class="stat-value">2.0%</div><div class="sub">Proposed maximum loss</div></div><div class="card"><div class="stat-head">Weekly stop</div><div class="stat-value">5.0%</div><div class="sub">Proposed maximum loss</div></div><div class="card"><div class="stat-head">Concurrent trades</div><div class="stat-value">3</div><div class="sub">Prototype limit</div></div></div><p class="muted">These settings are not financial guarantees. Before any real-money use, risk rules need validation, broker-specific sizing, execution safeguards and independent testing.</p><button class="btn btn-ghost" onclick="toast('Risk settings are view-only in this prototype.')">Review risk settings</button></div></section>
+<section class="page" id="settings"><div class="card"><div class="card-title"><h2>Platform settings</h2><span>Prototype</span></div><div class="risk-row"><span>Trading mode</span><b class="positive">Paper trading only</b></div><div class="risk-row"><span>Broker connection</span><b>Not connected</b></div><div class="risk-row"><span>Market data</span><b>Illustrative sample data</b></div><div class="risk-row"><span>Automatic execution</span><b>Disabled</b></div><hr style="border-color:var(--line);margin:18px 0"><p class="muted">SmartTrade does not request or store broker passwords, API secrets or payment details in this prototype.</p><button class="btn btn-ghost" onclick="toast('No broker integration is configured yet.')">Broker integrations</button></div></section>
+<div class="footer">SMARTTRADE · INTELLIGENT TRADING. SMARTER DECISIONS. · DEMO PROTOTYPE</div>
+</main></div>
+
+<div class="modal-back" id="tradeModal"><div class="modal"><h2>Open a demo position</h2><p>This creates a simulated position using virtual funds only.</p>
+<div class="field"><label>Instrument</label><select id="tradeAsset"><option>XAU/USD</option><option>EUR/USD</option><option>GBP/USD</option><option>BTC/USD</option></select></div>
+<div class="field"><label>Direction</label><select id="tradeSide"><option>BUY</option><option>SELL</option></select></div>
+<div class="field"><label>Demo entry price</label><input id="tradeEntry" type="number" step="any" value="2653.40"></div>
+<div class="field"><label>Position size (demo units)</label><input id="tradeSize" type="number" min="1" value="1"></div>
+<div class="field"><label>Stop loss</label><input id="tradeSL" type="number" step="any" value="2640"></div>
+<div class="field"><label>Take profit</label><input id="tradeTP" type="number" step="any" value="2680"></div>
+<div class="modal-actions"><button class="btn btn-ghost" onclick="closeTrade()">Cancel</button><button class="btn btn-green" onclick="createTrade()">Create demo position</button></div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const demoAssets=[
+ {name:'XAU/USD',price:2653.40,change:'+0.42%',market:'Gold',bias:'BUY WATCH',score:86,desc:'Trend alignment and momentum are supportive in this illustrative setup.'},
+ {name:'EUR/USD',price:1.0842,change:'−0.12%',market:'Forex',bias:'WAIT',score:68,desc:'Price is near a decision zone; wait for confirmation.'},
+ {name:'GBP/USD',price:1.2718,change:'−0.31%',market:'Forex',bias:'SELL WATCH',score:74,desc:'Short-term momentum is weak; no execution recommendation.'},
+ {name:'BTC/USD',price:67420,change:'+1.18%',market:'Crypto',bias:'BUY WATCH',score:79,desc:'Momentum is positive but volatility remains elevated.'},
+ {name:'MTN Ghana',price:2.85,change:'+0.70%',market:'GSE',bias:'WAIT',score:62,desc:'Ghana equity sample quote; confirm official exchange data.'},
+ {name:'GCB Bank',price:6.10,change:'+0.25%',market:'GSE',bias:'WAIT',score:59,desc:'Ghana equity sample quote; liquidity and official prices require verification.'}
+];
+let positions=[],history=[],cash=10000,baseEquity=10000;
+const fmt=n=>'$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+function toast(msg){let t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));let label=document.querySelector(`[data-page="${id}"] span:last-child`).textContent;document.getElementById('crumb').textContent=label;document.getElementById('pageTitle').textContent=({overview:'Market overview',markets:'Markets',signals:'AI signal desk',portfolio:'Your portfolio',history:'Trade history',risk:'Risk centre',settings:'Settings'})[id]}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+function badge(b){return b.startsWith('BUY')?'buy':b.startsWith('SELL')?'sell':'wait'}
+function signalHTML(a){return `<div class="signal"><div class="signal-top"><span class="symbol">${a.name}</span><span class="badge ${badge(a.bias)}">${a.bias}</span></div><p>${a.desc}</p><div class="signal-bottom"><span>Model score <b>${a.score}/100</b></span><span>${a.market}</span></div><div class="actions" style="margin-top:10px"><button class="btn btn-ghost" onclick="prefillTrade('${a.name}',${a.price},'BUY')">Demo buy</button><button class="btn btn-ghost" onclick="prefillTrade('${a.name}',${a.price},'SELL')">Demo sell</button></div></div>`}
+document.getElementById('allSignals').innerHTML=demoAssets.map(signalHTML).join('');
+document.getElementById('marketRows').innerHTML=demoAssets.map(a=>`<tr><td>${a.name}</td><td>${a.price.toLocaleString('en-US')}</td><td class="${a.change.includes('+')?'positive':'negative'}">${a.change}</td><td>${a.market}</td><td><button class="btn btn-ghost" onclick="prefillTrade('${a.name}',${a.price},'BUY')">Demo trade</button></td></tr>`).join('');
+function updateStats(){let realized=history.reduce((s,t)=>s+t.pnl,0),wins=history.filter(t=>t.pnl>0).length;document.getElementById('equity').textContent=fmt(cash+positions.reduce((s,p)=>s,0));document.getElementById('cash').textContent=fmt(cash);document.getElementById('pnl').textContent=(realized>=0?'+':'')+fmt(realized);document.getElementById('winrate').textContent=history.length?Math.round(wins/history.length*100)+'%':'—';document.getElementById('openCount').textContent=positions.length;document.getElementById('portOpen').textContent=positions.length}
+function openTrade(){document.getElementById('tradeModal').classList.add('show')}
+function closeTrade(){document.getElementById('tradeModal').classList.remove('show')}
+function prefillTrade(asset,price,side){document.getElementById('tradeAsset').value=['XAU/USD','EUR/USD','GBP/USD','BTC/USD'].includes(asset)?asset:'XAU/USD';document.getElementById('tradeEntry').value=price;document.getElementById('tradeSide').value=side;let gap=asset==='XAU/USD'?13:asset==='BTC/USD'?400:0.004;document.getElementById('tradeSL').value=(side==='BUY'?price-gap:price+gap).toFixed(4);document.getElementById('tradeTP').value=(side==='BUY'?price+gap*2:price-gap*2).toFixed(4);openTrade()}
+function createTrade(){let asset=document.getElementById('tradeAsset').value,side=document.getElementById('tradeSide').value,entry=+document.getElementById('tradeEntry').value,size=+document.getElementById('tradeSize').value,sl=+document.getElementById('tradeSL').value,tp=+document.getElementById('tradeTP').value;if(!(entry>0&&size>0&&sl>0&&tp>0)){toast('Enter valid positive values.');return}if(positions.length>=3){toast('Demo limit: maximum 3 open positions.');return}if(side==='BUY'&&!(sl<entry&&tp>entry)||side==='SELL'&&!(sl>entry&&tp<entry)){toast('Check stop-loss and take-profit direction.');return}positions.push({asset,side,entry,size,sl,tp});renderPositions();updateStats();closeTrade();toast('Demo position created. No real order was placed.')}
+function renderPositions(){let body=document.getElementById('positionRows');body.innerHTML=positions.length?positions.map((p,i)=>`<tr><td>${p.asset}</td><td>${p.side}</td><td>${p.entry}</td><td>${p.size}</td><td>${p.sl}</td><td>${p.tp}</td><td><button class="btn btn-ghost" onclick="closePosition(${i})">Close demo</button></td></tr>`).join(''):'<tr><td colspan="7" class="muted">No open demo positions yet.</td></tr>'}
+function closePosition(i){let p=positions.splice(i,1)[0],exit=p.side==='BUY'?p.tp:p.tp,pnl=(p.side==='BUY'?exit-p.entry:p.entry-exit)*p.size;cash+=pnl;history.unshift({...p,exit,pnl});document.getElementById('historyRows').innerHTML=history.map(t=>`<tr><td>${t.asset}</td><td>${t.side}</td><td>${t.entry}</td><td>${t.exit}</td><td class="${t.pnl>=0?'positive':'negative'}">${t.pnl>=0?'+':''}${fmt(t.pnl)}</td><td>SIMULATED</td></tr>`).join('');renderPositions();updateStats();toast('Demo position closed at its illustrative take-profit level.')}
+document.querySelectorAll('[data-range]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-range]').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');drawChart(b.dataset.range)}));
+function drawChart(range='1H'){const c=document.getElementById('chart'),ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);ctx.strokeStyle='#203149';ctx.lineWidth=1;for(let y=25;y<h;y+=55){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}let seed=range==='1H'?0:range==='4H'?1:range==='1D'?2:3;let vals=[],v=150;for(let i=0;i<75;i++){v+=Math.sin(i*.42+seed)*3+(Math.sin(i*.13+seed)*2)+(Math.cos(i*.8)*1.5);vals.push(v)}let min=Math.min(...vals)-8,max=Math.max(...vals)+8;ctx.beginPath();vals.forEach((a,i)=>{let x=i/(vals.length-1)*w,y=h-20-(a-min)/(max-min)*(h-45);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.strokeStyle='#23d6a0';ctx.lineWidth=3;ctx.stroke();ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();let g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(35,214,160,.22)');g.addColorStop(1,'rgba(35,214,160,0)');ctx.fillStyle=g;ctx.fill();ctx.fillStyle='#7e92ad';ctx.font='12px Arial';ctx.fillText('Illustrative price movement · '+range,12,18)}
+drawChart();updateStats();
+document.getElementById('clock').textContent='Local time · '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+</script>
+
+<script>
+async function fetchSmartTradeMarket(){
+ const symbol=document.getElementById('liveSymbol').value;
+ const interval=document.getElementById('liveInterval').value;
+ const btn=document.getElementById('loadLive'), status=document.getElementById('liveStatus');
+ const msg=document.getElementById('liveMessage'), box=document.getElementById('liveAnalysis');
+ btn.disabled=true; btn.textContent='Loading…'; status.textContent='CONNECTING'; status.className='badge wait';
+ msg.textContent='Requesting market candles from the configured data provider…'; box.style.display='none';
+ try{
+  const r=await fetch(`/.netlify/functions/market?symbol=${encodeURIComponent(symbol)}&interval=${encodeURIComponent(interval)}`);
+  const data=await r.json();
+  if(!r.ok) throw new Error(data.error||'Market data request failed');
+  status.textContent='LIVE DATA RECEIVED';status.className='badge buy';
+  msg.textContent=`Provider: Twelve Data · ${data.symbol} · ${data.interval} · Last candle: ${data.lastTime}. Data timestamp and exchange coverage depend on your provider plan.`;
+  box.style.display='block';
+  const a=data.analysis;
+  const cls=a.signal==='BUY'?'positive':a.signal==='SELL'?'negative':'';
+  box.innerHTML=`<div class="grid stats" style="grid-template-columns:repeat(4,minmax(0,1fr));margin:0">
+   <div><div class="sub">Latest close</div><div class="stat-value" style="font-size:19px">${Number(data.lastClose).toLocaleString(undefined,{maximumFractionDigits:6})}</div></div>
+   <div><div class="sub">Trend</div><div class="stat-value" style="font-size:19px">${a.trend}</div></div>
+   <div><div class="sub">RSI (14)</div><div class="stat-value" style="font-size:19px">${a.rsi}</div></div>
+   <div><div class="sub">Rule-based signal</div><div class="stat-value ${cls}" style="font-size:19px">${a.signal}</div></div></div>
+   <p class="sub" style="margin-top:12px">Rule score: ${a.score}/100 · EMA20: ${a.ema20} · EMA50: ${a.ema50} · MACD histogram: ${a.macdHistogram}. This is a technical-rule assessment, not a calibrated win probability or a guaranteed prediction.</p>
+   <p class="sub">No trade was placed. Validate this strategy with out-of-sample backtests and paper trading before considering live execution.</p>`;
+  if(symbol==='XAU/USD') document.getElementById('goldPrice').textContent=Number(data.lastClose).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+ }catch(e){
+  status.textContent='DATA UNAVAILABLE';status.className='badge sell';
+  msg.textContent=e.message+'. Check the API key, provider permissions, symbol coverage and Netlify function deployment. No fallback price is labelled live.';
+ }finally{btn.disabled=false;btn.textContent='Fetch live data'}
+}
+document.getElementById('loadLive').addEventListener('click',fetchSmartTradeMarket);
+</script>
+
+</body></html>
